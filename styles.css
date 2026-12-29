@@ -1,23 +1,21 @@
 :root {
-  --bg: #ffffff;
-  --ink: #15191f;
-  --ink-soft: #6d7681;
-  --line: rgba(21, 25, 31, 0.12);
-  --accent: #d99a00;
   --sans: "DM Sans", "Noto Sans JP", sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
-  /* 数字1文字ぶんの高さと、ひよこが歩く地面の高さ */
-  --cell: clamp(6px, 1.6vh, 14px);
-  --ground: 9vh;
+  /* 本文は白で書き、背景と「差の絶対値」で重ねる。
+     白地では黒に、反転して黒くなったところでは白に見える */
+  --fg: #ffffff;
+  --fg-soft: rgba(255, 255, 255, 0.52);
+  --line: rgba(255, 255, 255, 0.16);
 }
 
 * { box-sizing: border-box; }
 
+html { background: #ffffff; }
+
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--ink);
+  color: var(--fg);
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -25,35 +23,16 @@ body {
 
 a { color: inherit; }
 
-/* ---------- 1 / 0 / 8 で描くひよこの背景 ---------- */
+/* ---------- 1 / 0 / 8 の背景 ---------- */
 
 .stage {
   position: fixed;
   z-index: 0;
   inset: 0;
-  overflow: hidden;
+  display: block;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  contain: strict;
-}
-
-.stage-sprite,
-.stage-ground {
-  position: absolute;
-  bottom: var(--ground);
-  left: 0;
-  margin: 0;
-  color: rgba(21, 25, 31, 0.38);
-  font-family: var(--mono);
-  font-size: var(--cell);
-  font-variant-ligatures: none;
-  line-height: 1;
-  white-space: pre;
-  transform-origin: left bottom;
-}
-
-.stage-ground {
-  bottom: calc(var(--ground) - var(--cell));
-  color: rgba(21, 25, 31, 0.22);
 }
 
 /* ---------- リンクだけの中身 ---------- */
@@ -64,12 +43,13 @@ main {
   min-height: 100svh;
   max-width: 30rem;
   margin: 0 auto;
-  padding: 12vh 1.5rem calc(var(--ground) + 6rem);
+  padding: 12vh 1.5rem 8rem;
+  mix-blend-mode: difference;
 }
 
 .tagline {
   margin: 0;
-  color: var(--ink-soft);
+  color: var(--fg-soft);
   font-family: var(--mono);
   font-size: 0.68rem;
   letter-spacing: 0.08em;
@@ -90,20 +70,26 @@ main {
   padding: 0.95rem 0.25rem;
   border-bottom: 1px solid var(--line);
   text-decoration: none;
-  transition: padding 0.25s ease, color 0.25s ease;
+  transition: padding 0.25s ease;
 }
 
+/* ホバーしたリンクは、その一行だけ白黒がひっくり返る */
 .links a:hover,
 .links a:focus-visible {
-  padding-right: 0.6rem;
-  padding-left: 0.6rem;
-  color: var(--accent);
+  padding-right: 0.75rem;
+  padding-left: 0.75rem;
+  outline: none;
+  background: var(--fg);
+  color: #000000;
 }
+
+.links a:hover small,
+.links a:focus-visible small { color: rgba(0, 0, 0, 0.6); }
 
 .links span { font-size: 1.02rem; font-weight: 500; }
 
 .links small {
-  color: var(--ink-soft);
+  color: var(--fg-soft);
   font-family: var(--mono);
   font-size: 0.72rem;
   letter-spacing: 0.04em;
@@ -130,6 +116,5 @@ main {
 }
 
 @media (max-width: 800px) {
-  :root { --cell: clamp(6px, 1.4vh, 11px); --ground: 7vh; }
-  main { padding: 8vh 1.25rem calc(var(--ground) + 5rem); }
+  main { padding: 8vh 1.25rem 6rem; }
 }

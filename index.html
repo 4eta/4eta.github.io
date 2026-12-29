@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Noto+Sans+JP:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&family=Noto+Sans+JP:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <script>document.documentElement.classList.add("js");</script>
@@ -22,11 +22,8 @@
     <script src="script.js" defer></script>
   </head>
   <body>
-    <!-- 1 / 0 / 8 の3種類の数字だけで描かれたひよこが、歩いて3回手を振る背景 -->
-    <div class="stage" id="stage" aria-hidden="true">
-      <pre class="stage-ground" id="stage-ground"></pre>
-      <pre class="stage-sprite" id="stage-sprite"></pre>
-    </div>
+    <!-- 画面全体に敷いた 1 / 0 / 8 の数字のうち、ひよこの形のところだけが点灯する背景 -->
+    <canvas class="stage" id="stage" aria-hidden="true"></canvas>
 
     <main>
       <p class="tagline">Optimization / Machine Learning </p>
