@@ -4,10 +4,10 @@
 使い方:
     uv run --with pillow --with numpy tools/build_frames.py
 
-以前は「完成した文字グリッド」を書き出していたが、今は画面全体を 1 / 0 / 8 の
-数字で埋め尽くし、ひよこの形にあたるセルだけを点灯させる方式にしたため、
-シートの明度をそのまま（16段階に量子化して）持たせ、拡大率やセルへの割り当ては
-ブラウザ側 (script.js) で画面サイズに合わせて計算する。
+背景ではひよこを白か黒のシルエット（1ビット）で描く。シートの明度を16段階に
+量子化して持たせ、ブラウザ側 (script.js) で補間しながら白黒に分けることで、
+拡大しても輪郭がなめらかになるようにしている。
+目のハイライトのような、絵の内側にある小さな白い穴はここで塗りつぶしておく。
 
 1スプライト = {
     w, h : 切り出したサイズ (px)
@@ -30,17 +30,16 @@ SRC = ROOT / "image.png"
 OUT = ROOT / "frames.js"
 
 INK_THRESHOLD = 720      # RGB合計がこれ未満なら「線がある」ピクセル
+SIL_LUM = 200            # script.js の INK_LUM と同じ値: 明度がこれ未満ならシルエットの内側
+HOLE_RATIO = 0.03        # 内側の白い領域のうち、スプライト面積のこの割合未満を穴として埋める
 
 # 使うスプライト: (バンド, 開始, 終了) — バンドはシートの上から数えた行
 GROUPS = {
-    "idle":  (1, 0, 6),    # 正面でまばたき
     "jump":  (1, 6, 11),   # しゃがむ → 跳ぶ → 着地
-    "spin":  (2, 4, 12),   # その場で一回転 (8枚)
     "think": (3, 8, 14),   # 考えごと
     "walk":  (4, 0, 8),    # 左向きに歩く
     "run":   (4, 8, 16),   # 右向きに走る
     "work":  (5, 0, 6),    # PC・ノート・虫めがね
-    "wave":  (6, 0, 4),    # 手を振る
     "sleep": (0, 1, 9),    # しょんぼり → 寝ころぶ
 }
 
@@ -58,6 +57,31 @@ def runs(flags: np.ndarray) -> list[tuple[int, int]]:
     if start is not None:
         out.append((start, len(flags)))
     return out
+
+
+def enclosed_regions(empty: np.ndarray) -> list[list[tuple[int, int]]]:
+    """empty (True=インクなし) のうち、外周につながっていない連結領域を返す。"""
+    h, w = empty.shape
+    seen = np.zeros_like(empty)
+    regions = []
+    for y0 in range(h):
+        for x0 in range(w):
+            if not empty[y0, x0] or seen[y0, x0]:
+                continue
+            seen[y0, x0] = True
+            stack, region, touches_edge = [(y0, x0)], [], False
+            while stack:
+                y, x = stack.pop()
+                region.append((y, x))
+                if y in (0, h - 1) or x in (0, w - 1):
+                    touches_edge = True
+                for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                    if 0 <= ny < h and 0 <= nx < w and empty[ny, nx] and not seen[ny, nx]:
+                        seen[ny, nx] = True
+                        stack.append((ny, nx))
+            if not touches_edge:
+                regions.append(region)
+    return regions
 
 
 class Sheet:
@@ -83,6 +107,11 @@ class Sheet:
         # 足元 = 下から12%の行にあるインクの左右の中心
         feet = np.nonzero(ink[int(h * 0.88):].any(0))[0]
         fx = (feet.min() + feet.max() + 1) / 2 if len(feet) else w / 2
+
+        for hole in enclosed_regions(lum >= SIL_LUM):
+            if len(hole) < HOLE_RATIO * w * h:
+                ys, xs = zip(*hole)
+                lum[list(ys), list(xs)] = 0
 
         q = np.clip(lum // 16, 0, 15).astype(int)
         return {

@@ -2,16 +2,21 @@
   --sans: "DM Sans", "Noto Sans JP", sans-serif;
   --mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
-  /* 本文は白で書き、背景と「差の絶対値」で重ねる。
-     白地では黒に、反転して黒くなったところでは白に見える */
-  --fg: #ffffff;
-  --fg-soft: rgba(255, 255, 255, 0.52);
-  --line: rgba(255, 255, 255, 0.16);
+  /* 画面の2色。真っ白・真っ黒より少しやわらげて目に優しくしている（背景の canvas もここを読む） */
+  --paper: #e9e6df;
+  --ink: #161616;
+
+  /* 本文は「紙 + 墨」の色で書き、背景と「差の絶対値」で重ねる (mix-blend-mode: difference)。
+     紙の上では |紙 - (紙+墨)| = 墨、墨の上では |墨 - (紙+墨)| = 紙 になり、
+     どちらの地でもちょうど反対の色で読める。紙と墨を変えるときは、各チャンネルの和が 255 以下になるように */
+  --fg: #fffcf5;
+  --fg-soft: rgba(255, 252, 245, 0.66);
+  --line: rgba(255, 252, 245, 0.2);
 }
 
 * { box-sizing: border-box; }
 
-html { background: #ffffff; }
+html { background: var(--paper); }
 
 body {
   margin: 0;
@@ -51,7 +56,7 @@ main {
   margin: 0;
   color: var(--fg-soft);
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   letter-spacing: 0.08em;
   line-height: 1.9;
   text-transform: uppercase;
@@ -91,7 +96,7 @@ main {
 .links small {
   color: var(--fg-soft);
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.04em;
 }
 
